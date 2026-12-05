@@ -1,31 +1,45 @@
-import { CartContext } from '../context/CartContext';
-import { useContext } from 'react';
+import { useContext, useState } from 'react';
 import Form from 'react-bootstrap/Form';
 import Button from 'react-bootstrap/Button';
+import { CartContext } from '../context/CartContext';
 
-const ItemQuantityForm = ({ item }) => { // Use destructuring to access itemId
-
+const ItemQuantityForm = ({ item }) => {
   const { addCartItem } = useContext(CartContext);
-   
+  const [quantity, setQuantity] = useState(1);
+  const [added, setAdded] = useState(false);
+
   const handleSubmit = (e) => {
-      e.preventDefault();
-      const quantity = Number(e.target.quantity.value); // Access the select element's value by its name attribute
-      addCartItem(item, quantity);    
-  } 
+    e.preventDefault();
+    addCartItem(item, quantity);
+    setAdded(true);
+  };
 
   return (
     <Form onSubmit={handleSubmit}>
-      <Form.Select  name="quantity"> {/* Add name attribute */}
-        <option>Cantidad a ordenar</option>
-        <option value="1">1</option>
-        <option value="2">2</option>
-        <option value="3">3</option>
-        <option value="4">4</option>
-        <option value="5">5</option>
+      <Form.Label htmlFor={`quantity-${item.id}`}>Cantidad</Form.Label>
+      <Form.Select
+        id={`quantity-${item.id}`}
+        value={quantity}
+        onChange={(e) => {
+          setQuantity(Number(e.target.value));
+          setAdded(false);
+        }}
+        className="mb-2"
+      >
+        {[1, 2, 3, 4, 5].map((n) => (
+          <option key={n} value={n}>
+            {n}
+          </option>
+        ))}
       </Form.Select>
-      <Button type='submit'>Agregar al carrito</Button>
+      <Button type="submit">Agregar al carrito</Button>
+      {added && (
+        <p className="text-success mt-2 mb-0" role="status">
+          Agregado al carrito.
+        </p>
+      )}
     </Form>
   );
-}
+};
 
 export default ItemQuantityForm;

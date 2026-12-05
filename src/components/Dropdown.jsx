@@ -1,19 +1,18 @@
-import Dropdown from 'react-bootstrap/Dropdown';
+import { NavDropdown } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
-const DropdownMenu = ()  => {
-  return (
-    <Dropdown ata-bs-theme="dark">
-      <Dropdown.Toggle>
-        Categorias
-      </Dropdown.Toggle>
 
-      <Dropdown.Menu>
-        <Dropdown.Item><Link to={"/category/Comida"}>Comida</Link></Dropdown.Item>
-        <Dropdown.Item><Link to={"/category/Farmacia"}>Farmacia</Link></Dropdown.Item>
-        <Dropdown.Item><Link to={"/category/Tienda"}>Tienda</Link></Dropdown.Item>
-      </Dropdown.Menu>
-    </Dropdown>
+const categories = ['Comida', 'Farmacia', 'Tienda'];
+
+const DropdownMenu = () => {
+  return (
+    <NavDropdown title="Categorías" id="categories-dropdown">
+      {categories.map((category) => (
+        <NavDropdown.Item as={Link} to={`/category/${category}`} key={category}>
+          {category}
+        </NavDropdown.Item>
+      ))}
+    </NavDropdown>
   );
-}
+};
 
 export default DropdownMenu;

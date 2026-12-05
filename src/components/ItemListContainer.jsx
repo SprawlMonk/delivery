@@ -1,58 +1,54 @@
-import db from "../db/db.js";
-import BasicCard from "./Card.jsx";
-import { useEffect, useState } from "react";
-import { collection, getDocs, query, where } from "firebase/firestore";
-import { useParams } from "react-router-dom";
+import { useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { collection, getDocs, query, where } from 'firebase/firestore';
+import db from '../db/db.js';
+import BasicCard from './Card.jsx';
 
-
-
-const getItems = async () => {
-    const itemsRef = collection(db, "items");
-    const ans = await getDocs(itemsRef);
-    const data = ans.docs.map((itemDB) => {
-        return { id: itemDB.id, ...itemDB.data() };
-    });
-    return data;
-};
-
-const getFilteredItems = async (categoryId) => {
-    const itemsRef = collection(db, "items");
-    const q = query(itemsRef, where("category", "==", categoryId));
-    const ans = await getDocs(q);
-    const data = ans.docs.map((itemDB) => {
-        return { id: itemDB.id, ...itemDB.data() };
-    });
-    return data;
-};
-
-const ItemCards = ({ items }) => {
-    return (
-        <div className="ItemCards">
-            {items.map((item) => (
-                <BasicCard key={item.id} item={item} />
-            ))}
-        </div>
-    );
+const getItems = async (categoryId) => {
+  const itemsRef = collection(db, 'items');
+  const q = categoryId
+    ? query(itemsRef, where('category', '==', categoryId))
+    : itemsRef;
+  const snapshot = await getDocs(q);
+  return snapshot.docs.map((itemDB) => ({ id: itemDB.id, ...itemDB.data() }));
 };
 
 const ItemListContainer = () => {
-    const [items, setItems] = useState([]);
-    const { categoryId } = useParams();
-    
-    useEffect(() => {
-        const fetchItems = async () => {
-            if (categoryId) {
-                const filteredItems = await getFilteredItems(categoryId);
-                setItems(filteredItems);
-            } else {
-                const allItems = await getItems();
-                setItems(allItems);
-            }
-        };
-        fetchItems();
-    }, [categoryId]);
+  const { categoryId } = useParams();
+  const [items, setItems] = useState([]);
+  const [status, setStatus] = useState('loading');
 
-    return <ItemCards items={items} />;
-}
+  useEffect(() => {
+    let active = true;
+    setStatus('loading');
+
+    getItems(categoryId)
+      .then((data) => {
+        if (!active) return;
+        setItems(data);
+        setStatus('ready');
+      })
+      .catch(() => active && setStatus('error'));
+
+    return () => {
+      active = false;
+    };
+  }, [categoryId]);
+
+  if (status === 'loading') return <p>Cargando productos…</p>;
+  if (status === 'error') return <p>No se pudieron cargar los productos.</p>;
+  if (items.length === 0) return <p>No hay productos en esta categoría.</p>;
+
+  return (
+    <>
+      {categoryId && <h1 className="h3 mb-3">{categoryId}</h1>}
+      <div className="ItemCards">
+        {items.map((item) => (
+          <BasicCard key={item.id} item={item} />
+        ))}
+      </div>
+    </>
+  );
+};
 
 export default ItemListContainer;

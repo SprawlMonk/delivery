@@ -8,18 +8,16 @@
     "build": "vite build",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
-    "format": "prettier --write \"src/**/*.{js,jsx,ts,tsx,json,css,scss,md}\""
+    "format": "prettier --write \"src/**/*.{js,jsx,ts,tsx,json,css,scss,md}\"",
+    "prepare": "husky"
   },
   "dependencies": {
     "bootstrap": "^5.3.8",
-    "dotenv": "^16.4.5",
     "firebase": "^10.12.4",
-    "pnpm": "^9.6.0",
     "react": "^18.2.0",
     "react-bootstrap": "^2.10.4",
     "react-dom": "^18.2.0",
-    "react-router-dom": "^6.30.2",
-    "vite-plugin-wasm": "^3.3.0"
+    "react-router-dom": "^6.30.2"
   },
   "devDependencies": {
     "@types/react": "^18.2.66",
@@ -32,18 +30,15 @@
     "husky": "^9.0.11",
     "lint-staged": "^15.2.7",
     "prettier": "^3.3.2",
-    "vite": "^5.2.0",
-    "vite-plugin-node-polyfills": "^0.22.0"
-  },
-  "husky": {
-    "hooks": {
-      "pre-commit": "lint-staged"
-    }
+    "vite": "^5.2.0"
   },
   "lint-staged": {
-    "src/**/*.{js,jsx,ts,tsx,json,css,scss,md}": [
+    "src/**/*.{js,jsx}": [
       "prettier --write",
-      "git add"
+      "eslint --max-warnings 0"
+    ],
+    "src/**/*.{css,json,md}": [
+      "prettier --write"
     ]
   }
 }

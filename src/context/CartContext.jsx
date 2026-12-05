@@ -1,75 +1,54 @@
-import { createContext, useState } from "react";
+import { createContext, useState } from 'react';
 
 const CartContext = createContext();
 
-const CartProvider = ({children}) => {
-    const [cartItems, setCartItems] = useState([]);
-    
+const CartProvider = ({ children }) => {
+  const [cartItems, setCartItems] = useState([]);
 
-    const isInCart = (itemId) => {
-        const flag = cartItems.some((item) => item.id === itemId);
-        return flag;
+  const isInCart = (itemId) => cartItems.some((item) => item.id === itemId);
 
-    };
+  const addCartItem = (item, quantity) => {
+    if (!Number.isInteger(quantity) || quantity < 1) return;
 
-    const addCartItem = (item, quantity) => {
+    setCartItems((current) => {
+      if (current.some((cartItem) => cartItem.id === item.id)) {
+        return current.map((cartItem) =>
+          cartItem.id === item.id
+            ? { ...cartItem, quantity: cartItem.quantity + quantity }
+            : cartItem
+        );
+      }
+      return [...current, { ...item, quantity }];
+    });
+  };
 
-        const flag =isInCart(item.id);
+  const deleteCartItem = (itemId) => {
+    setCartItems((current) => current.filter((item) => item.id !== itemId));
+  };
 
-        if (flag){
-                const modifiedItemList =  cartItems.map ((cartItem) => {
-                    if(cartItem.id === item.id){
-                        return {...cartItem, quantity: quantity + cartItem.quantity}}})
-                
-                setCartItems([...modifiedItemList]);
-                }
-        else{
-            const cartItem = {
-                ...item,
-                quantity: quantity
-            }
-            setCartItems([...cartItems, cartItem])}
-    }
-    
-      
-    const deleteCartItem = (itemId) => {
-        const newCartItemArray = cartItems.filter((item) => item.id !== itemId);
-        setCartItems(newCartItemArray);
-    };
+  const cartItemsQuantity = () =>
+    cartItems.reduce((total, item) => total + item.quantity, 0);
 
-    const cartItemsQuantity = ( ) => {
-        const cartItemsQuantity = cartItems.reduce((total, item) => total + item.quantity, 0);
-        return Number(cartItemsQuantity);
-        
-    };
+  const totalAmount = () =>
+    cartItems.reduce((sum, item) => sum + item.quantity * item.price, 0);
 
-    const totalAmount = ( ) => {
-        let sum = 0;
-        cartItems.map((item) => {
-            sum += item.quantity * item.price;
-        });
-        return sum;
-        
-    }
-    
-        
+  const deleteCart = () => setCartItems([]);
 
-    const deleteCart = () => {
-        setCartItems([]);
-    };
+  return (
+    <CartContext.Provider
+      value={{
+        cartItems,
+        isInCart,
+        addCartItem,
+        deleteCartItem,
+        deleteCart,
+        cartItemsQuantity,
+        totalAmount,
+      }}
+    >
+      {children}
+    </CartContext.Provider>
+  );
+};
 
-    
-    console.log(cartItems);
-
-          
-    return (
-        <CartContext.Provider value={{cartItems,  addCartItem, deleteCartItem, deleteCart, cartItemsQuantity, totalAmount}}>
-            {children}
-        </CartContext.Provider>
-    );
-}
-
-export {CartProvider, CartContext};
-
-
-
+export { CartProvider, CartContext };

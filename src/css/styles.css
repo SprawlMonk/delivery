@@ -1,19 +1,35 @@
-.root{
-  margin:0;
-  padding:0;
-}
-
-.ItemCards {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr); /* 3 columns */
-    gap: 15px; /* space between cards */
-    padding: 30px;
-    align-items: center;
-    justify-content: center;
+body {
+  margin: 0;
 }
 
 .navbar {
-    display: flex;
-    align-items: flex-end;
-    background-color: grey !important;
+  background-color: #e9ecef;
+}
+
+.ItemCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+
+.ItemCards .card-img-top,
+.itemDetail .card-img-top {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.itemDetail {
+  max-width: 24rem;
+}
+
+.cartItem {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.cartItem img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 0.25rem;
 }

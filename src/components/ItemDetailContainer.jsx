@@ -1,29 +1,41 @@
-import db from "../db/db.js"
-import { useState, useEffect } from "react"
-import ItemDetailCard from "./ItemDetailCard.jsx"
-import { useParams } from "react-router-dom"
-import { doc, getDoc } from "firebase/firestore"
+import { useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { doc, getDoc } from 'firebase/firestore';
+import db from '../db/db.js';
+import ItemDetailCard from './ItemDetailCard.jsx';
 
 const ItemDetailContainer = () => {
-  const [item, setItem] = useState({})
+  const { itemId } = useParams();
+  const [item, setItem] = useState(null);
+  const [status, setStatus] = useState('loading');
 
-  const { itemId } = useParams()
+  useEffect(() => {
+    let active = true;
+    setStatus('loading');
 
-  const getItem = () => {
-    const docRef = doc( db, "items", itemId )
-    getDoc(docRef)
-      .then((respuesta) => {
-        const data = { id: respuesta.id, ...respuesta.data() }
-        setItem(data);
+    getDoc(doc(db, 'items', itemId))
+      .then((snapshot) => {
+        if (!active) return;
+        if (snapshot.exists()) {
+          setItem({ id: snapshot.id, ...snapshot.data() });
+          setStatus('ready');
+        } else {
+          setStatus('not-found');
+        }
       })
-  }
+      .catch(() => active && setStatus('error'));
 
-  useEffect(()=> {
-    getItem();
-  }, []);
+    return () => {
+      active = false;
+    };
+  }, [itemId]);
 
-  return (
-    <ItemDetailCard item={item} />
-  )
-}
+  if (status === 'loading') return <p>Cargando producto…</p>;
+  if (status === 'not-found') return <p>Este producto no existe.</p>;
+  if (status === 'error')
+    return <p>No se pudo cargar el producto. Intenta de nuevo.</p>;
+
+  return <ItemDetailCard item={item} />;
+};
+
 export default ItemDetailContainer;
